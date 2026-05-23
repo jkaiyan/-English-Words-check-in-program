@@ -1,0 +1,2159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>蒋思辰英语单词打卡</title>
+<style>
+:root {
+  --primary: #FF6B6B;
+  --primary-light: #FFE0E0;
+  --secondary: #4ECDC4;
+  --secondary-light: #D4F5F2;
+  --accent: #FFE66D;
+  --accent-light: #FFF8DC;
+  --purple: #A78BFA;
+  --purple-light: #EDE9FE;
+  --bg: #FFF9F5;
+  --card: #FFFFFF;
+  --text: #2D3436;
+  --text-light: #636E72;
+  --text-lighter: #B2BEC3;
+  --success: #00B894;
+  --warning: #FDCB6E;
+  --danger: #FF7675;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 20px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ====== 页面容器 ====== */
+.app-container {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  padding-bottom: 80px;
+}
+
+.page { display: none; padding: 16px; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes bounce { 0%,100% { transform:scale(1); } 50% { transform:scale(1.1); } }
+@keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.05); } }
+@keyframes slideUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+@keyframes starPop { 0% { transform:scale(0) rotate(0deg); opacity:0; } 50% { transform:scale(1.3) rotate(180deg); opacity:1; } 100% { transform:scale(1) rotate(360deg); opacity:1; } }
+@keyframes confetti { 0% { transform:translateY(0) rotate(0deg); opacity:1; } 100% { transform:translateY(-100px) rotate(720deg); opacity:0; } }
+
+/* ====== 顶部导航 ====== */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  margin-bottom: 16px;
+}
+
+.top-bar h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.top-bar .back-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--card);
+  border: none;
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ====== 底部导航 ====== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: var(--card);
+  box-shadow: 0 -2px 20px rgba(0,0,0,0.06);
+  display: flex;
+  padding: 8px 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 100;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--text-lighter);
+  font-size: 11px;
+  transition: all 0.2s;
+}
+
+.nav-item.active { color: var(--primary); }
+.nav-item .nav-icon { font-size: 22px; }
+.nav-item.active .nav-icon { animation: bounce 0.4s ease; }
+
+/* ====== 卡片 ====== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+
+.card-gradient {
+  background: linear-gradient(135deg, var(--primary), #FF8E8E);
+  color: white;
+}
+
+.card-gradient .card-subtitle { color: rgba(255,255,255,0.8); }
+
+/* ====== 首页 ====== */
+.home-header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.mascot {
+  font-size: 64px;
+  animation: pulse 2s infinite;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.greeting {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.greeting-sub {
+  font-size: 14px;
+  color: var(--text-light);
+}
+
+/* 打卡按钮 */
+.checkin-btn {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--primary), #FF8E8E);
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255,107,107,0.4);
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+
+.checkin-btn:active { transform: scale(0.97); }
+.checkin-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* 统计卡片 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 14px 8px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.stat-num {
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* 进度条 */
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background: #F0F0F0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transition: width 0.5s ease;
+}
+
+/* ====== 单词卡片 ====== */
+.word-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  margin: 16px 0;
+  animation: slideUp 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.word-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+}
+
+.word-en {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.word-phonetic {
+  font-size: 18px;
+  color: var(--primary);
+  margin-bottom: 6px;
+  font-family: 'Lucida Sans Unicode', 'Arial Unicode MS', sans-serif;
+}
+
+.word-pos {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.pos-n { background: #DBEAFE; color: #2563EB; }
+.pos-v { background: #FEE2E2; color: #DC2626; }
+.pos-adj { background: #D1FAE5; color: #059669; }
+.pos-adv { background: #FEF3C7; color: #D97706; }
+.pos-prep { background: #EDE9FE; color: #7C3AED; }
+.pos-conj { background: #FCE7F3; color: #DB2777; }
+.pos-pron { background: #E0F2FE; color: #0284C7; }
+
+.word-cn {
+  font-size: 20px;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.word-example {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.6;
+  text-align: left;
+}
+
+.word-example .en { color: var(--text); font-weight: 600; }
+
+.word-tip {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: var(--accent-light);
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  color: #92400E;
+  text-align: left;
+}
+
+/* ====== 按钮组 ====== */
+.btn-group {
+  display: flex;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn:active { transform: scale(0.96); }
+
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 3px 10px rgba(255,107,107,0.3); }
+.btn-secondary { background: var(--secondary); color: white; box-shadow: 0 3px 10px rgba(78,205,196,0.3); }
+.btn-accent { background: var(--accent); color: #92400E; }
+.btn-outline { background: white; color: var(--primary); border: 2px solid var(--primary); }
+.btn-purple { background: var(--purple); color: white; }
+.btn-sm { padding: 10px 16px; font-size: 14px; }
+.btn-block { display: block; width: 100%; }
+
+/* ====== 步骤指示器 ====== */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.step-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #E0E0E0;
+  transition: all 0.3s;
+}
+
+.step-dot.active { background: var(--primary); transform: scale(1.3); }
+.step-dot.done { background: var(--success); }
+
+/* ====== 练习题 ====== */
+.quiz-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin: 12px 0;
+  animation: slideUp 0.3s ease;
+}
+
+.quiz-question {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-option {
+  padding: 14px 18px;
+  border: 2px solid #E8E8E8;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: white;
+  text-align: left;
+}
+
+.quiz-option:active { transform: scale(0.98); }
+.quiz-option.correct { border-color: var(--success); background: #D1FAE5; color: #065F46; }
+.quiz-option.wrong { border-color: var(--danger); background: #FEE2E2; color: #991B1B; }
+.quiz-option.selected { border-color: var(--primary); background: var(--primary-light); }
+
+/* 连线题 */
+.match-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.match-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.match-item {
+  padding: 12px;
+  border: 2px solid #E8E8E8;
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: white;
+}
+
+.match-item.selected { border-color: var(--primary); background: var(--primary-light); }
+.match-item.matched { border-color: var(--success); background: #D1FAE5; opacity: 0.7; pointer-events: none; }
+.match-item.wrong-match { border-color: var(--danger); background: #FEE2E2; }
+
+/* ====== 错题本 ====== */
+.error-word-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+  animation: slideUp 0.3s ease;
+}
+
+.error-word-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.error-word-en { font-size: 18px; font-weight: 700; }
+.error-word-cn { font-size: 13px; color: var(--text-light); }
+.error-count {
+  background: var(--danger);
+  color: white;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* ====== AI对话 ====== */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 180px);
+  padding-bottom: 10px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-bubble {
+  max-width: 80%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  animation: slideUp 0.3s ease;
+  word-break: break-word;
+}
+
+.chat-bubble.ai {
+  background: var(--card);
+  border: 1px solid #F0F0F0;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+  box-shadow: var(--shadow);
+}
+
+.chat-bubble.user {
+  background: linear-gradient(135deg, var(--primary), #FF8E8E);
+  color: white;
+  border-bottom-right-radius: 4px;
+  align-self: flex-end;
+  margin-left: auto;
+}
+
+.chat-input-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.chat-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 10px 14px;
+  font-size: 15px;
+  background: var(--bg);
+  border-radius: 20px;
+}
+
+.chat-send {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary);
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ====== 设置页 ====== */
+.setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  margin-bottom: 10px;
+}
+
+.setting-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.setting-desc {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+input[type="text"], input[type="number"], textarea, select {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #E8E8E8;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+  font-family: inherit;
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+
+/* ====== 周复盘 ====== */
+.review-header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.review-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 150px;
+  padding: 10px 0;
+  margin: 16px 0;
+}
+
+.chart-bar {
+  width: 36px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(to top, var(--primary), var(--secondary));
+  transition: height 0.5s ease;
+  position: relative;
+}
+
+.chart-bar-label {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.chart-bar-value {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ====== 完成页面 ====== */
+.complete-page {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.complete-icon {
+  font-size: 80px;
+  animation: starPop 0.6s ease;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.complete-title {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.complete-subtitle {
+  font-size: 15px;
+  color: var(--text-light);
+  margin-bottom: 24px;
+}
+
+.stars-container {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.star { font-size: 32px; animation: starPop 0.5s ease forwards; opacity: 0; }
+.star:nth-child(2) { animation-delay: 0.2s; }
+.star:nth-child(3) { animation-delay: 0.4s; }
+
+/* ====== 难度标记 ====== */
+.difficulty-btns {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.diff-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 2px solid #E8E8E8;
+  background: white;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.diff-btn.easy { border-color: var(--success); color: var(--success); }
+.diff-btn.medium { border-color: var(--warning); color: #D97706; }
+.diff-btn.hard { border-color: var(--danger); color: var(--danger); }
+.diff-btn.active { transform: scale(1.05); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0,0,0,0.75);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-size: 15px;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+  pointer-events: none;
+}
+
+/* ====== 手动添加词汇 ====== */
+.add-word-form {
+  padding: 16px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+  color: var(--text);
+}
+
+/* ====== 日历打卡 ====== */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cal-day.checked { background: var(--success); color: white; }
+.cal-day.today { border: 2px solid var(--primary); }
+.cal-day.empty { opacity: 0.3; }
+.cal-header { font-size: 11px; color: var(--text-light); font-weight: 600; }
+
+/* ====== 响应式 ====== */
+@media (max-width: 380px) {
+  .word-en { font-size: 28px; }
+  .stats-grid { gap: 8px; }
+  .stat-num { font-size: 22px; }
+}
+
+/* ====== 滚动条 ====== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: #DDD; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+  <!-- ====== 首页 ====== -->
+  <div class="page active" id="page-home">
+    <div class="home-header">
+      <span class="mascot">📚</span>
+      <div class="greeting" id="greeting">早上好，同学！</div>
+      <div class="greeting-sub" id="greetingSub">今天也要加油学英语哦～</div>
+    </div>
+
+    <button class="checkin-btn" id="checkinBtn" onclick="startCheckin()">
+      🚀 开始今日打卡
+    </button>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num" id="statDays">0</div>
+        <div class="stat-label">累计打卡</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statWords">0</div>
+        <div class="stat-label">已学单词</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statStreak">0</div>
+        <div class="stat-label">连续天数</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:700;font-size:15px;">📖 本周学习进度</span>
+        <span style="font-size:13px;color:var(--text-light);" id="weekProgress">0/7天</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="weekProgressBar" style="width:0%"></div></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;font-size:15px;margin-bottom:12px;">📅 打卡日历</div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+
+    <div class="card" style="cursor:pointer;" onclick="showPage('page-review')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:700;font-size:15px;">📊 周复盘</div>
+          <div style="font-size:13px;color:var(--text-light);margin-top:2px;">查看本周学习报告</div>
+        </div>
+        <span style="font-size:20px;">→</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 打卡流程 ====== -->
+  <div class="page" id="page-checkin">
+    <div class="top-bar">
+      <button class="back-btn" onclick="confirmExit()">←</button>
+      <h1>📝 每日打卡</h1>
+      <div style="width:36px;"></div>
+    </div>
+
+    <!-- 步骤1: 趣味问候 -->
+    <div id="checkin-step1" class="checkin-step">
+      <div class="card card-gradient" style="text-align:center;">
+        <div style="font-size:48px;margin-bottom:12px;">🌟</div>
+        <div style="font-size:20px;font-weight:700;" id="welcomeMsg">欢迎来到今天的单词闯关！</div>
+        <div style="font-size:14px;margin-top:8px;opacity:0.9;" id="welcomeSub">准备好了吗？我们开始吧！</div>
+      </div>
+      <div class="step-indicator">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="goToStep(2)">开始学习新单词 →</button>
+    </div>
+
+    <!-- 步骤2: 学习新词 -->
+    <div id="checkin-step2" class="checkin-step" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:700;">📖 学习新单词</span>
+        <span style="font-size:14px;color:var(--text-light);" id="newWordProgress">1/5</span>
+      </div>
+      <div class="step-indicator" id="step2Indicator"></div>
+      <div id="newWordCard"></div>
+      <div class="difficulty-btns" style="justify-content:center;">
+        <button class="diff-btn easy" onclick="markDifficulty('easy')">😊 简单</button>
+        <button class="diff-btn medium" onclick="markDifficulty('medium')">🤔 一般</button>
+        <button class="diff-btn hard" onclick="markDifficulty('hard')">😰 困难</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="prevNewWord()">上一个</button>
+        <button class="btn btn-primary" id="nextNewWordBtn" onclick="nextNewWord()">下一个 →</button>
+      </div>
+    </div>
+
+    <!-- 步骤3: 复习旧词 -->
+    <div id="checkin-step3" class="checkin-step" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:700;">🔄 复习旧单词</span>
+        <span style="font-size:14px;color:var(--text-light);" id="reviewWordProgress">1/5</span>
+      </div>
+      <div class="step-indicator" id="step3Indicator"></div>
+      <div id="reviewWordCard"></div>
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="prevReviewWord()">上一个</button>
+        <button class="btn btn-secondary" id="nextReviewWordBtn" onclick="nextReviewWord()">下一个 →</button>
+      </div>
+    </div>
+
+    <!-- 步骤4: 趣味练习 -->
+    <div id="checkin-step4" class="checkin-step" style="display:none;">
+      <div style="font-weight:700;margin-bottom:12px;">🎮 趣味练习时间</div>
+      <div id="quizArea"></div>
+      <div class="btn-group" id="quizBtns" style="display:none;">
+        <button class="btn btn-accent" onclick="nextQuiz()">下一题 →</button>
+      </div>
+    </div>
+
+    <!-- 步骤5: 完成打卡 -->
+    <div id="checkin-step5" class="checkin-step" style="display:none;">
+      <div class="complete-page">
+        <span class="complete-icon">🎉</span>
+        <div class="complete-title">太棒了！打卡完成！</div>
+        <div class="complete-subtitle" id="completeSummary">今天学了10个单词，继续加油哦！</div>
+        <div class="stars-container">
+          <span class="star">⭐</span>
+          <span class="star">⭐</span>
+          <span class="star">⭐</span>
+        </div>
+        <div class="card" style="margin-top:20px;text-align:left;">
+          <div style="font-weight:700;margin-bottom:10px;">📋 今日学习报告</div>
+          <div id="dailyReport" style="font-size:14px;line-height:1.8;color:var(--text-light);"></div>
+        </div>
+        <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-primary btn-block" onclick="showPage('page-home');refreshHome();">返回首页 🏠</button>
+          <button class="btn btn-purple btn-block" onclick="showPage('page-chat');addAIMessage('老师，今天学的单词我还有些不懂的地方，能帮我讲讲吗？');">和AI老师聊天 💬</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 错题本 ====== -->
+  <div class="page" id="page-errors">
+    <div class="top-bar">
+      <div style="width:36px;"></div>
+      <h1>❌ 错题本</h1>
+      <button class="back-btn" onclick="clearErrors()" title="清空错题">🗑</button>
+    </div>
+    <div id="errorList">
+      <div style="text-align:center;padding:40px 0;color:var(--text-light);">
+        <div style="font-size:48px;margin-bottom:12px;">🎉</div>
+        <div>暂无错题，继续保持！</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== AI对话 ====== -->
+  <div class="page" id="page-chat">
+    <div class="top-bar">
+      <div style="width:36px;"></div>
+      <h1>💬 AI英语老师</h1>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-bar">
+        <input class="chat-input" id="chatInput" placeholder="输入你想问的..." onkeypress="if(event.key==='Enter')sendMessage()">
+        <button class="chat-send" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 周复盘 ====== -->
+  <div class="page" id="page-review">
+    <div class="top-bar">
+      <button class="back-btn" onclick="showPage('page-home')">←</button>
+      <h1>📊 周复盘</h1>
+      <div style="width:36px;"></div>
+    </div>
+    <div class="review-header">
+      <div style="font-size:40px;margin-bottom:8px;">📈</div>
+      <div style="font-size:18px;font-weight:700;" id="reviewTitle">本周学习报告</div>
+      <div style="font-size:14px;color:var(--text-light);" id="reviewDate"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:12px;">每日学习量</div>
+      <div class="review-chart" id="reviewChart"></div>
+    </div>
+    <div class="stats-grid" style="margin-top:16px;">
+      <div class="stat-card">
+        <div class="stat-num" id="reviewTotal">0</div>
+        <div class="stat-label">本周新词</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="reviewAccuracy">0%</div>
+        <div class="stat-label">正确率</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="reviewErrors">0</div>
+        <div class="stat-label">错题数</div>
+      </div>
+    </div>
+    <div class="card" id="reviewAdvice" style="margin-top:16px;">
+      <div style="font-weight:700;margin-bottom:8px;">💡 老师建议</div>
+      <div style="font-size:14px;color:var(--text-light);line-height:1.8;" id="reviewAdviceText">继续加油，保持每天打卡的好习惯！</div>
+    </div>
+  </div>
+
+  <!-- ====== 设置 ====== -->
+  <div class="page" id="page-settings">
+    <div class="top-bar">
+      <div style="width:36px;"></div>
+      <h1>⚙️ 设置</h1>
+      <div style="width:36px;"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:14px;">👤 学生信息</div>
+      <div class="form-group">
+        <label class="form-label">姓名</label>
+        <input type="text" id="settingName" placeholder="请输入姓名" onchange="saveSetting('name', this.value)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">年级</label>
+        <select id="settingGrade" onchange="saveSetting('grade', this.value)">
+          <option value="5">五年级</option>
+          <option value="4">四年级</option>
+          <option value="3">三年级</option>
+          <option value="2">二年级</option>
+          <option value="1">一年级</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:14px;">🔑 通义千问API配置</div>
+      <div class="form-group">
+        <label class="form-label">API Key</label>
+        <input type="text" id="settingApiKey" placeholder="请输入通义千问API Key" onchange="saveSetting('apiKey', this.value)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">模型</label>
+        <select id="settingModel" onchange="saveSetting('model', this.value)">
+          <option value="qwen-turbo">qwen-turbo（快速）</option>
+          <option value="qwen-plus" selected>qwen-plus（推荐）</option>
+          <option value="qwen-max">qwen-max（最强）</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-block btn-sm" onclick="testAPI()" style="margin-top:8px;">测试连接</button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:14px;">📝 手动添加词汇</div>
+      <div class="form-group">
+        <label class="form-label">英文单词</label>
+        <input type="text" id="addWordEn" placeholder="如：beautiful">
+      </div>
+      <div class="form-group">
+        <label class="form-label">中文释义</label>
+        <input type="text" id="addWordCn" placeholder="如：美丽的">
+      </div>
+      <div class="form-group">
+        <label class="form-label">音标（选填）</label>
+        <input type="text" id="addWordPhonetic" placeholder="如：/ˈbjuːtɪfl/">
+      </div>
+      <div class="form-group">
+        <label class="form-label">词性</label>
+        <select id="addWordPos">
+          <option value="n.">名词 n.</option>
+          <option value="v.">动词 v.</option>
+          <option value="adj.">形容词 adj.</option>
+          <option value="adv.">副词 adv.</option>
+          <option value="prep.">介词 prep.</option>
+          <option value="conj.">连词 conj.</option>
+          <option value="pron.">代词 pron.</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">例句（选填）</label>
+        <input type="text" id="addWordExample" placeholder="如：She is a beautiful girl.">
+      </div>
+      <button class="btn btn-secondary btn-block" onclick="addCustomWord()">添加单词 ➕</button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:14px;">🔧 其他</div>
+      <div class="setting-item" onclick="resetAllData()" style="cursor:pointer;">
+        <div>
+          <div class="setting-label">🗑 重置所有数据</div>
+          <div class="setting-desc">清除学习记录和错题本</div>
+        </div>
+        <span style="color:var(--text-lighter);">→</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showPage('page-home')" id="nav-home">
+      <span class="nav-icon">🏠</span>
+      <span>首页</span>
+    </button>
+    <button class="nav-item" onclick="showPage('page-errors')" id="nav-errors">
+      <span class="nav-icon">❌</span>
+      <span>错题本</span>
+    </button>
+    <button class="nav-item" onclick="showPage('page-chat')" id="nav-chat">
+      <span class="nav-icon">💬</span>
+      <span>AI老师</span>
+    </button>
+    <button class="nav-item" onclick="showPage('page-review')" id="nav-review">
+      <span class="nav-icon">📊</span>
+      <span>复盘</span>
+    </button>
+    <button class="nav-item" onclick="showPage('page-settings')" id="nav-settings">
+      <span class="nav-icon">⚙️</span>
+      <span>设置</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ===========================
+// 沪教版小学英语词库
+// ===========================
+const WORD_DATABASE = [
+  // ===== 五年级上册 =====
+  {id:1,en:"future",phonetic:"/ˈfjuːtʃər/",pos:"n.",cn:"未来",example:"I want to be a doctor in the future.",tip:"in the future 在未来",grade:5,unit:1},
+  {id:2,en:"pilot",phonetic:"/ˈpaɪlət/",pos:"n.",cn:"飞行员",example:"My father is a pilot.",tip:"注意发音：pi-lot",grade:5,unit:1},
+  {id:3,en:"cook",phonetic:"/kʊk/",pos:"n./v.",cn:"厨师；烹饪",example:"She wants to be a cook.",tip:"cook既是名词也是动词",grade:5,unit:1},
+  {id:4,en:"driver",phonetic:"/ˈdraɪvər/",pos:"n.",cn:"司机",example:"The bus driver is very kind.",tip:"drive（驾驶）+ er = driver",grade:5,unit:1},
+  {id:5,en:"job",phonetic:"/dʒɒb/",pos:"n.",cn:"工作",example:"What job do you do?",tip:"同义词：work",grade:5,unit:1},
+  {id:6,en:"teacher",phonetic:"/ˈtiːtʃər/",pos:"n.",cn:"老师",example:"Miss Li is our English teacher.",tip:"teach（教）+ er = teacher",grade:5,unit:1},
+  {id:7,en:"nurse",phonetic:"/nɜːrs/",pos:"n.",cn:"护士",example:"The nurse helps the doctor.",tip:"注意urse的发音",grade:5,unit:1},
+  {id:8,en:"factory",phonetic:"/ˈfæktəri/",pos:"n.",cn:"工厂",example:"My uncle works in a factory.",tip:"fact（制造）+ ory = factory",grade:5,unit:1},
+  {id:9,en:"worker",phonetic:"/ˈwɜːrkər/",pos:"n.",cn:"工人",example:"The worker is very busy.",tip:"work（工作）+ er = worker",grade:5,unit:1},
+  {id:10,en:"report",phonetic:"/rɪˈpɔːrt/",pos:"n./v.",cn:"报告；报告",example:"Please write a report.",tip:"re（再次）+ port（带来）",grade:5,unit:1},
+  {id:11,en:"around",phonetic:"/əˈraʊnd/",pos:"prep./adv.",cn:"在周围；大约",example:"There are many trees around our school.",tip:"a + round（圆的）→ 在周围",grade:5,unit:2},
+  {id:12,en:"between",phonetic:"/bɪˈtwiːn/",pos:"prep.",cn:"在...之间",example:"The library is between the park and the school.",tip:"be + tween（两个）→ 在两者之间",grade:5,unit:2},
+  {id:13,en:"hospital",phonetic:"/ˈhɒspɪtl/",pos:"n.",cn:"医院",example:"The hospital is on Green Street.",tip:"记忆：hosp（客人）+ ital",grade:5,unit:2},
+  {id:14,en:"cinema",phonetic:"/ˈsɪnəmə/",pos:"n.",cn:"电影院",example:"Let's go to the cinema.",tip:"注意拼写：c-i-n-e-m-a",grade:5,unit:2},
+  {id:15,en:"bookshop",phonetic:"/ˈbʊkʃɒp/",pos:"n.",cn:"书店",example:"There is a bookshop near my home.",tip:"book（书）+ shop（商店）",grade:5,unit:2},
+  {id:16,en:"supermarket",phonetic:"/ˈsuːpərmɑːrkɪt/",pos:"n.",cn:"超市",example:"We can buy food in the supermarket.",tip:"super（超级）+ market（市场）",grade:5,unit:2},
+  {id:17,en:"restaurant",phonetic:"/ˈrestrɒnt/",pos:"n.",cn:"餐厅",example:"We have dinner in a restaurant.",tip:"注意拼写和发音",grade:5,unit:2},
+  {id:18,en:"post office",phonetic:"/pəʊst ˈɒfɪs/",pos:"n.",cn:"邮局",example:"I want to send a letter to the post office.",tip:"post（邮政）+ office（办公室）",grade:5,unit:2},
+  {id:19,en:"along",phonetic:"/əˈlɒŋ/",pos:"prep.",cn:"沿着",example:"Walk along the street.",tip:"a + long（长）→ 沿着",grade:5,unit:2},
+  {id:20,en:"turn",phonetic:"/tɜːrn/",pos:"v./n.",cn:"转弯；轮到",example:"Turn left at the traffic lights.",tip:"turn left 左转，turn right 右转",grade:5,unit:2},
+  {id:21,en:"left",phonetic:"/left/",pos:"n./adj.",cn:"左边",example:"Turn left at the corner.",tip:"反义词：right（右边）",grade:5,unit:2},
+  {id:22,en:"right",phonetic:"/raɪt/",pos:"n./adj./adv.",cn:"右边；正确的",example:"Go straight and turn right.",tip:"right既是'右边'也是'正确'",grade:5,unit:2},
+  {id:23,en:"cross",phonetic:"/krɒs/",pos:"v.",cn:"穿过",example:"Cross the road carefully.",tip:"注意和across区分",grade:5,unit:2},
+  {id:24,en:"straight",phonetic:"/streɪt/",pos:"adv./adj.",cn:"直地；直的",example:"Go straight ahead.",tip:"go straight 直走",grade:5,unit:2},
+  {id:25,en:"weather",phonetic:"/ˈweðər/",pos:"n.",cn:"天气",example:"What's the weather like today?",tip:"注意ea的发音 /e/",grade:5,unit:3},
+  {id:26,en:"sunny",phonetic:"/ˈsʌni/",pos:"adj.",cn:"晴朗的",example:"It's sunny today.",tip:"sun（太阳）+ n + y",grade:5,unit:3},
+  {id:27,en:"cloudy",phonetic:"/ˈklaʊdi/",pos:"adj.",cn:"多云的",example:"It's cloudy. It may rain.",tip:"cloud（云）+ y",grade:5,unit:3},
+  {id:28,en:"rainy",phonetic:"/ˈreɪni/",pos:"adj.",cn:"下雨的",example:"It's rainy. Take an umbrella.",tip:"rain（雨）+ y",grade:5,unit:3},
+  {id:29,en:"windy",phonetic:"/ˈwɪndi/",pos:"adj.",cn:"有风的",example:"It's windy today.",tip:"wind（风）+ y",grade:5,unit:3},
+  {id:30,en:"snowy",phonetic:"/ˈsnəʊi/",pos:"adj.",cn:"下雪的",example:"It's snowy in winter.",tip:"snow（雪）+ y",grade:5,unit:3},
+  {id:31,en:"temperature",phonetic:"/ˈtemprətʃər/",pos:"n.",cn:"温度",example:"The temperature is 25 degrees.",tip:"较长单词，分音节记忆：tem-per-a-ture",grade:5,unit:3},
+  {id:32,en:"degree",phonetic:"/dɪˈɡriː/",pos:"n.",cn:"度数",example:"It's thirty degrees.",tip:"注意和diary区分",grade:5,unit:3},
+  {id:33,en:"umbrella",phonetic:"/ʌmˈbrelə/",pos:"n.",cn:"雨伞",example:"Take your umbrella.",tip:"um-brel-la 三音节",grade:5,unit:3},
+  {id:34,en:"should",phonetic:"/ʃʊd/",pos:"v.",cn:"应该",example:"You should wear a coat.",tip:"情态动词，后接动词原形",grade:5,unit:3},
+  {id:35,en:"healthy",phonetic:"/ˈhelθi/",pos:"adj.",cn:"健康的",example:"We should eat healthy food.",tip:"health（健康）+ y",grade:5,unit:3},
+  {id:36,en:"exercise",phonetic:"/ˈeksərsaɪz/",pos:"n./v.",cn:"锻炼；练习",example:"We should exercise every day.",tip:"ex-er-cise 三音节",grade:5,unit:3},
+  {id:37,en:"always",phonetic:"/ˈɔːlweɪz/",pos:"adv.",cn:"总是",example:"I always get up early.",tip:"频率副词：always > usually > often > sometimes > never",grade:5,unit:3},
+  {id:38,en:"usually",phonetic:"/ˈjuːʒuəli/",pos:"adv.",cn:"通常",example:"I usually go to school by bus.",tip:"u-su-al-ly",grade:5,unit:3},
+  {id:39,en:"sometimes",phonetic:"/ˈsʌmtaɪmz/",pos:"adv.",cn:"有时",example:"Sometimes I walk to school.",tip:"some + time + s",grade:5,unit:3},
+  {id:40,en:"never",phonetic:"/ˈnevər/",pos:"adv.",cn:"从不",example:"I never go to school late.",tip:"频率副词中程度最低的",grade:5,unit:3},
+  {id:41,en:"collect",phonetic:"/kəˈlekt/",pos:"v.",cn:"收集",example:"I like collecting stamps.",tip:"col-lect 双写l",grade:5,unit:4},
+  {id:42,en:"stamp",phonetic:"/stæmp/",pos:"n.",cn:"邮票",example:"These stamps are beautiful.",tip:"st-amp 注意st的发音",grade:5,unit:4},
+  {id:43,en:"hobby",phonetic:"/ˈhɒbi/",pos:"n.",cn:"爱好",example:"What's your hobby?",tip:"复数：hobbies（变y为i加es）",grade:5,unit:4},
+  {id:44,en:"plant",phonetic:"/plɑːnt/",pos:"n./v.",cn:"植物；种植",example:"I plant flowers in the garden.",tip:"pl-ant",grade:5,unit:4},
+  {id:45,en:"garden",phonetic:"/ˈɡɑːrdn/",pos:"n.",cn:"花园",example:"There are many flowers in the garden.",tip:"gar-den",grade:5,unit:4},
+  {id:46,en:"swim",phonetic:"/swɪm/",pos:"v.",cn:"游泳",example:"I can swim very well.",tip:"swimming（现在分词双写m）",grade:5,unit:4},
+  {id:47,en:"read",phonetic:"/riːd/",pos:"v.",cn:"阅读",example:"I like reading books.",tip:"过去式：read（拼写不变，发音变/red/）",grade:5,unit:4},
+  {id:48,en:"paint",phonetic:"/peɪnt/",pos:"v.",cn:"画画",example:"She likes painting pictures.",tip:"painting（画画）",grade:5,unit:4},
+  {id:49,en:"sing",phonetic:"/sɪŋ/",pos:"v.",cn:"唱歌",example:"She sings very well.",tip:"singing（现在分词去e加ing）",grade:5,unit:4},
+  {id:50,en:"dance",phonetic:"/dɑːns/",pos:"v.",cn:"跳舞",example:"They like dancing.",tip:"dancing（去e加ing）",grade:5,unit:4},
+  {id:51,en:"travel",phonetic:"/ˈtrævl/",pos:"v.",cn:"旅行",example:"I want to travel around the world.",tip:"travelling（双写l加ing）",grade:5,unit:4},
+  {id:52,en:"interesting",phonetic:"/ˈɪntrəstɪŋ/",pos:"adj.",cn:"有趣的",example:"This book is very interesting.",tip:"interest（兴趣）+ ing",grade:5,unit:4},
+  {id:53,en:"different",phonetic:"/ˈdɪfrənt/",pos:"adj.",cn:"不同的",example:"We have different hobbies.",tip:"differ + ent",grade:5,unit:4},
+  {id:54,en:"same",phonetic:"/seɪm/",pos:"adj.",cn:"相同的",example:"We are in the same class.",tip:"反义词：different",grade:5,unit:4},
+  {id:55,en:"together",phonetic:"/təˈɡeðər/",pos:"adv.",cn:"一起",example:"Let's play together.",tip:"to + get + her",grade:5,unit:4},
+  // ===== 五年级下册 =====
+  {id:56,en:"museum",phonetic:"/mjuːˈziːəm/",pos:"n.",cn:"博物馆",example:"We visited the museum yesterday.",tip:"mu-se-um",grade:5,unit:5},
+  {id:57,en:"insect",phonetic:"/ˈɪnsekt/",pos:"n.",cn:"昆虫",example:"I can see an insect on the leaf.",tip:"in + sect（切）→ 昆虫",grade:5,unit:5},
+  {id:58,en:"ant",phonetic:"/ænt/",pos:"n.",cn:"蚂蚁",example:"Look at the ants.",tip:"注意和aunt（阿姨）区分",grade:5,unit:5},
+  {id:59,en:"bee",phonetic:"/biː/",pos:"n.",cn:"蜜蜂",example:"The bee is flying.",tip:"注意和been区分",grade:5,unit:5},
+  {id:60,en:"butterfly",phonetic:"/ˈbʌtərflaɪ/",pos:"n.",cn:"蝴蝶",example:"The butterfly is beautiful.",tip:"butter（黄油）+ fly（飞）",grade:5,unit:5},
+  {id:61,en:"spider",phonetic:"/ˈspaɪdər/",pos:"n.",cn:"蜘蛛",example:"I'm afraid of spiders.",tip:"spi-der",grade:5,unit:5},
+  {id:62,en:"caterpillar",phonetic:"/ˈkætərpɪlər/",pos:"n.",cn:"毛毛虫",example:"The caterpillar becomes a butterfly.",tip:"cat-er-pil-lar",grade:5,unit:5},
+  {id:63,en:"silkworm",phonetic:"/ˈsɪlkwɜːrm/",pos:"n.",cn:"蚕",example:"Silkworms make silk.",tip:"silk（丝）+ worm（虫）",grade:5,unit:5},
+  {id:64,en:"lay",phonetic:"/leɪ/",pos:"v.",cn:"产卵；放置",example:"The hen lays eggs.",tip:"lay eggs 产卵；过去式laid",grade:5,unit:5},
+  {id:65,en:"egg",phonetic:"/eɡ/",pos:"n.",cn:"蛋",example:"I have an egg for breakfast.",tip:"复数eggs",grade:5,unit:5},
+  {id:66,en:"become",phonetic:"/bɪˈkʌm/",pos:"v.",cn:"变成",example:"The caterpillar becomes a butterfly.",tip:"过去式became",grade:5,unit:5},
+  {id:67,en:"change",phonetic:"/tʃeɪndʒ/",pos:"v./n.",cn:"改变；变化",example:"Everything changes.",tip:"ch-ange 注意ch的发音",grade:5,unit:5},
+  {id:68,en:"grow",phonetic:"/ɡrəʊ/",pos:"v.",cn:"生长；成长",example:"Plants need water to grow.",tip:"过去式grew",grade:5,unit:5},
+  {id:69,en:"country",phonetic:"/ˈkʌntri/",pos:"n.",cn:"国家；乡村",example:"China is a big country.",tip:"count-ry 注意和county区分",grade:5,unit:6},
+  {id:70,en:"city",phonetic:"/ˈsɪti/",pos:"n.",cn:"城市",example:"Shanghai is a big city.",tip:"复数cities",grade:5,unit:6},
+  {id:71,en:"China",phonetic:"/ˈtʃaɪnə/",pos:"n.",cn:"中国",example:"I live in China.",tip:"首字母大写",grade:5,unit:6},
+  {id:72,en:"Chinese",phonetic:"/tʃaɪˈniːz/",pos:"n./adj.",cn:"中文；中国的",example:"I speak Chinese.",tip:"China → Chinese",grade:5,unit:6},
+  {id:73,en:"Japan",phonetic:"/dʒəˈpæn/",pos:"n.",cn:"日本",example:"Japan is in Asia.",tip:"首字母大写",grade:5,unit:6},
+  {id:74,en:"Japanese",phonetic:"/ˌdʒæpəˈniːz/",pos:"n./adj.",cn:"日语；日本的",example:"She is Japanese.",tip:"Japan → Japanese",grade:5,unit:6},
+  {id:75,en:"America",phonetic:"/əˈmerɪkə/",pos:"n.",cn:"美国",example:"America is far from China.",tip:"A-me-ri-ca",grade:5,unit:6},
+  {id:76,en:"American",phonetic:"/əˈmerɪkən/",pos:"n./adj.",cn:"美国人；美国的",example:"He is American.",tip:"America → American",grade:5,unit:6},
+  {id:77,en:"Australia",phonetic:"/ɒˈstreɪliə/",pos:"n.",cn:"澳大利亚",example:"Australia is a beautiful country.",tip:"Aus-tra-li-a",grade:5,unit:6},
+  {id:78,en:"Australian",phonetic:"/ɒˈstreɪliən/",pos:"n./adj.",cn:"澳大利亚人",example:"Kangaroos are Australian animals.",tip:"Australia → Australian",grade:5,unit:6},
+  {id:79,en:"England",phonetic:"/ˈɪŋɡlənd/",pos:"n.",cn:"英国",example:"England is in Europe.",tip:"Eng-land",grade:5,unit:6},
+  {id:80,en:"English",phonetic:"/ˈɪŋɡlɪʃ/",pos:"n./adj.",cn:"英语；英国的",example:"I study English every day.",tip:"England → English",grade:5,unit:6},
+  {id:81,en:"language",phonetic:"/ˈlæŋɡwɪdʒ/",pos:"n.",cn:"语言",example:"English is a useful language.",tip:"lan-guage",grade:5,unit:6},
+  {id:82,en:"speak",phonetic:"/spiːk/",pos:"v.",cn:"说（语言）",example:"Can you speak English?",tip:"过去式spoke",grade:5,unit:6},
+  {id:83,en:"welcome",phonetic:"/ˈwelkəm/",pos:"v./adj.",cn:"欢迎",example:"Welcome to Shanghai!",tip:"wel-come",grade:5,unit:6},
+  {id:84,en:"festival",phonetic:"/ˈfestɪvl/",pos:"n.",cn:"节日",example:"The Spring Festival is coming.",tip:"fes-ti-val",grade:5,unit:7},
+  {id:85,en:"Spring Festival",phonetic:"/sprɪŋ ˈfestɪvl/",pos:"n.",cn:"春节",example:"Happy Spring Festival!",tip:"中国最重要的节日",grade:5,unit:7},
+  {id:86,en:"Christmas",phonetic:"/ˈkrɪsməs/",pos:"n.",cn:"圣诞节",example:"Merry Christmas!",tip:"Christ + mas",grade:5,unit:7},
+  {id:87,en:"Thanksgiving",phonetic:"/θæŋksˈɡɪvɪŋ/",pos:"n.",cn:"感恩节",example:"Thanksgiving is in November.",tip:"Thanks + giving",grade:5,unit:7},
+  {id:88,en:"Halloween",phonetic:"/ˌhæləʊˈiːn/",pos:"n.",cn:"万圣节",example:"Children dress up at Halloween.",tip:"Hal-low-een",grade:5,unit:7},
+  {id:89,en:"Mid-Autumn Festival",phonetic:"/mɪd ˈɔːtəm ˈfestɪvl/",pos:"n.",cn:"中秋节",example:"We eat mooncakes at Mid-Autumn Festival.",tip:"Mid（中间）+ Autumn（秋天）",grade:5,unit:7},
+  {id:90,en:"Dragon Boat Festival",phonetic:"/ˈdræɡən bəʊt ˈfestɪvl/",pos:"n.",cn:"端午节",example:"We eat rice dumplings at Dragon Boat Festival.",tip:"Dragon（龙）+ Boat（船）",grade:5,unit:7},
+  {id:91,en:"mooncake",phonetic:"/ˈmuːnkeɪk/",pos:"n.",cn:"月饼",example:"I like eating mooncakes.",tip:"moon（月亮）+ cake（蛋糕）",grade:5,unit:7},
+  {id:92,en:"present",phonetic:"/ˈpreznt/",pos:"n.",cn:"礼物",example:"I have a present for you.",tip:"注意和parent区分",grade:5,unit:7},
+  {id:93,en:"relative",phonetic:"/ˈrelətɪv/",pos:"n.",cn:"亲戚",example:"I visit my relatives.",tip:"re-la-tive",grade:5,unit:7},
+  {id:94,en:"delicious",phonetic:"/dɪˈlɪʃəs/",pos:"adj.",cn:"美味的",example:"The food is delicious.",tip:"de-li-cious",grade:5,unit:7},
+  {id:95,en:"together",phonetic:"/təˈɡeðər/",pos:"adv.",cn:"一起",example:"We have dinner together.",tip:"to + get + her",grade:5,unit:7},
+  // ===== 四年级重点词 =====
+  {id:96,en:"subject",phonetic:"/ˈsʌbdʒɪkt/",pos:"n.",cn:"科目",example:"What's your favourite subject?",tip:"sub + ject",grade:4,unit:1},
+  {id:97,en:"science",phonetic:"/ˈsaɪəns/",pos:"n.",cn:"科学",example:"I like science.",tip:"sci-ence 注意发音",grade:4,unit:1},
+  {id:98,en:"music",phonetic:"/ˈmjuːzɪk/",pos:"n.",cn:"音乐",example:"We have a music lesson.",tip:"mu-sic",grade:4,unit:1},
+  {id:99,en:"Monday",phonetic:"/ˈmʌndeɪ/",pos:"n.",cn:"星期一",example:"I have English on Monday.",tip:"Mon + day，首字母大写",grade:4,unit:1},
+  {id:100,en:"Tuesday",phonetic:"/ˈtjuːzdeɪ/",pos:"n.",cn:"星期二",example:"We have PE on Tuesday.",tip:"Tues + day",grade:4,unit:1},
+  {id:101,en:"Wednesday",phonetic:"/ˈwenzdeɪ/",pos:"n.",cn:"星期三",example:"I play football on Wednesday.",tip:"Wed-nes-day 注意d不发音",grade:4,unit:1},
+  {id:102,en:"Thursday",phonetic:"/ˈθɜːrzdeɪ/",pos:"n.",cn:"星期四",example:"Thursday is my favourite day.",tip:"Thurs + day",grade:4,unit:1},
+  {id:103,en:"Friday",phonetic:"/ˈfraɪdeɪ/",pos:"n.",cn:"星期五",example:"We have art on Friday.",tip:"Fri + day",grade:4,unit:1},
+  {id:104,en:"Saturday",phonetic:"/ˈsætərdeɪ/",pos:"n.",cn:"星期六",example:"I go to the park on Saturday.",tip:"Sat-ur-day",grade:4,unit:1},
+  {id:105,en:"Sunday",phonetic:"/ˈsʌndeɪ/",pos:"n.",cn:"星期日",example:"Sunday is a rest day.",tip:"Sun + day",grade:4,unit:1},
+  {id:106,en:"breakfast",phonetic:"/ˈbrekfəst/",pos:"n.",cn:"早餐",example:"I have breakfast at seven.",tip:"break + fast",grade:4,unit:2},
+  {id:107,en:"lunch",phonetic:"/lʌntʃ/",pos:"n.",cn:"午餐",example:"What do you have for lunch?",tip:"注意unch的发音",grade:4,unit:2},
+  {id:108,en:"dinner",phonetic:"/ˈdɪnər/",pos:"n.",cn:"晚餐",example:"We have dinner at six.",tip:"din-ner 双写n",grade:4,unit:2},
+  {id:109,en:"hungry",phonetic:"/ˈhʌŋɡri/",pos:"adj.",cn:"饥饿的",example:"I'm hungry. I want some rice.",tip:"hun-gry",grade:4,unit:2},
+  {id:110,en:"thirsty",phonetic:"/ˈθɜːrsti/",pos:"adj.",cn:"口渴的",example:"I'm thirsty. Can I have some water?",tip:"thirs-ty",grade:4,unit:2},
+  {id:111,en:"fruit",phonetic:"/fruːt/",pos:"n.",cn:"水果",example:"I like eating fruit.",tip:"fr-uit",grade:4,unit:2},
+  {id:112,en:"vegetable",phonetic:"/ˈvedʒtəbl/",pos:"n.",cn:"蔬菜",example:"Vegetables are healthy.",tip:"veg-e-ta-ble",grade:4,unit:2},
+  {id:113,en:"chicken",phonetic:"/ˈtʃɪkɪn/",pos:"n.",cn:"鸡肉；小鸡",example:"I like chicken.",tip:"chick-en",grade:4,unit:2},
+  {id:114,en:"salad",phonetic:"/ˈsæləd/",pos:"n.",cn:"沙拉",example:"I like fruit salad.",tip:"sa-lad",grade:4,unit:2},
+  {id:115,en:"juice",phonetic:"/dʒuːs/",pos:"n.",cn:"果汁",example:"I'd like some orange juice.",tip:"ju-ice",grade:4,unit:2},
+  // ===== 三年级重点词 =====
+  {id:116,en:"hello",phonetic:"/həˈləʊ/",pos:"interj.",cn:"你好",example:"Hello, I'm Tom.",tip:"打招呼用语",grade:3,unit:1},
+  {id:117,en:"goodbye",phonetic:"/ɡʊdˈbaɪ/",pos:"interj.",cn:"再见",example:"Goodbye, Miss Li!",tip:"good + bye",grade:3,unit:1},
+  {id:118,en:"morning",phonetic:"/ˈmɔːrnɪŋ/",pos:"n.",cn:"早晨",example:"Good morning!",tip:"morn + ing",grade:3,unit:1},
+  {id:119,en:"afternoon",phonetic:"/ˌæftərˈnuːn/",pos:"n.",cn:"下午",example:"Good afternoon!",tip:"after + noon",grade:3,unit:1},
+  {id:120,en:"evening",phonetic:"/ˈiːvnɪŋ/",pos:"n.",cn:"傍晚",example:"Good evening!",tip:"eve + ning",grade:3,unit:1},
+  {id:121,en:"family",phonetic:"/ˈfæməli/",pos:"n.",cn:"家庭",example:"I love my family.",tip:"fam-i-ly",grade:3,unit:2},
+  {id:122,en:"father",phonetic:"/ˈfɑːðər/",pos:"n.",cn:"父亲",example:"My father is tall.",tip:"fa-ther",grade:3,unit:2},
+  {id:123,en:"mother",phonetic:"/ˈmʌðər/",pos:"n.",cn:"母亲",example:"My mother is kind.",tip:"mo-ther",grade:3,unit:2},
+  {id:124,en:"brother",phonetic:"/ˈbrʌðər/",pos:"n.",cn:"兄弟",example:"I have a brother.",tip:"bro-ther",grade:3,unit:2},
+  {id:125,en:"sister",phonetic:"/ˈsɪstər/",pos:"n.",cn:"姐妹",example:"My sister is cute.",tip:"sis-ter",grade:3,unit:2},
+  {id:126,en:"friend",phonetic:"/frend/",pos:"n.",cn:"朋友",example:"She is my good friend.",tip:"fr-iend 注意ie",grade:3,unit:2},
+  {id:127,en:"school",phonetic:"/skuːl/",pos:"n.",cn:"学校",example:"I go to school every day.",tip:"sch-ool",grade:3,unit:3},
+  {id:128,en:"classroom",phonetic:"/ˈklɑːsruːm/",pos:"n.",cn:"教室",example:"This is our classroom.",tip:"class + room",grade:3,unit:3},
+  {id:129,en:"desk",phonetic:"/desk/",pos:"n.",cn:"课桌",example:"There is a book on the desk.",tip:"注意和disk区分",grade:3,unit:3},
+  {id:130,en:"chair",phonetic:"/tʃeər/",pos:"n.",cn:"椅子",example:"Sit on the chair.",tip:"ch-air",grade:3,unit:3},
+  {id:131,en:"pencil",phonetic:"/ˈpensl/",pos:"n.",cn:"铅笔",example:"I have a pencil.",tip:"pen + cil",grade:3,unit:3},
+  {id:132,en:"ruler",phonetic:"/ˈruːlər/",pos:"n.",cn:"尺子",example:"This is my ruler.",tip:"ru-ler",grade:3,unit:3},
+  {id:133,en:"eraser",phonetic:"/ɪˈreɪzər/",pos:"n.",cn:"橡皮",example:"May I have an eraser?",tip:"e-ra-ser",grade:3,unit:3},
+  {id:134,en:"bag",phonetic:"/bæɡ/",pos:"n.",cn:"书包",example:"My bag is blue.",tip:"注意和big区分",grade:3,unit:3},
+  {id:135,en:"book",phonetic:"/bʊk/",pos:"n.",cn:"书",example:"I like reading books.",tip:"oo发/ʊ/",grade:3,unit:3},
+  // ===== 一二年级基础词 =====
+  {id:136,en:"apple",phonetic:"/ˈæpl/",pos:"n.",cn:"苹果",example:"I like apples.",tip:"ap-ple 双写p",grade:1,unit:1},
+  {id:137,en:"banana",phonetic:"/bəˈnɑːnə/",pos:"n.",cn:"香蕉",example:"The banana is yellow.",tip:"ba-na-na",grade:1,unit:1},
+  {id:138,en:"cat",phonetic:"/kæt/",pos:"n.",cn:"猫",example:"The cat is small.",tip:"c-at",grade:1,unit:1},
+  {id:139,en:"dog",phonetic:"/dɒɡ/",pos:"n.",cn:"狗",example:"I have a dog.",tip:"d-og",grade:1,unit:1},
+  {id:140,en:"fish",phonetic:"/fɪʃ/",pos:"n.",cn:"鱼",example:"The fish can swim.",tip:"f-ish",grade:1,unit:1},
+  {id:141,en:"bird",phonetic:"/bɜːrd/",pos:"n.",cn:"鸟",example:"The bird can fly.",tip:"b-ird",grade:1,unit:1},
+  {id:142,en:"red",phonetic:"/red/",pos:"adj.",cn:"红色的",example:"The apple is red.",tip:"颜色词",grade:1,unit:2},
+  {id:143,en:"blue",phonetic:"/bluː/",pos:"adj.",cn:"蓝色的",example:"The sky is blue.",tip:"颜色词",grade:1,unit:2},
+  {id:144,en:"green",phonetic:"/ɡriːn/",pos:"adj.",cn:"绿色的",example:"The tree is green.",tip:"gr-een",grade:1,unit:2},
+  {id:145,en:"yellow",phonetic:"/ˈjeləʊ/",pos:"adj.",cn:"黄色的",example:"The banana is yellow.",tip:"yell-ow",grade:1,unit:2},
+  {id:146,en:"big",phonetic:"/bɪɡ/",pos:"adj.",cn:"大的",example:"The elephant is big.",tip:"反义词：small",grade:2,unit:1},
+  {id:147,en:"small",phonetic:"/smɔːl/",pos:"adj.",cn:"小的",example:"The mouse is small.",tip:"反义词：big",grade:2,unit:1},
+  {id:148,en:"happy",phonetic:"/ˈhæpi/",pos:"adj.",cn:"开心的",example:"I'm very happy.",tip:"hap-py 双写p",grade:2,unit:1},
+  {id:149,en:"sad",phonetic:"/sæd/",pos:"adj.",cn:"伤心的",example:"She looks sad.",tip:"反义词：happy",grade:2,unit:1},
+  {id:150,en:"run",phonetic:"/rʌn/",pos:"v.",cn:"跑",example:"I can run fast.",tip:"running（双写n加ing）",grade:2,unit:2},
+  {id:151,en:"jump",phonetic:"/dʒʌmp/",pos:"v.",cn:"跳",example:"The rabbit can jump.",tip:"jumping（双写p加ing）",grade:2,unit:2},
+  {id:152,en:"walk",phonetic:"/wɔːk/",pos:"v.",cn:"走路",example:"I walk to school.",tip:"walking",grade:2,unit:2},
+  {id:153,en:"eat",phonetic:"/iːt/",pos:"v.",cn:"吃",example:"I eat an apple every day.",tip:"eating",grade:2,unit:2},
+  {id:154,en:"drink",phonetic:"/drɪŋk/",pos:"v.",cn:"喝",example:"I drink milk every morning.",tip:"drinking",grade:2,unit:2},
+  {id:155,en:"sleep",phonetic:"/sliːp/",pos:"v.",cn:"睡觉",example:"I sleep at nine.",tip:"sleeping",grade:2,unit:2},
+  {id:156,en:"one",phonetic:"/wʌn/",pos:"num.",cn:"一",example:"I have one book.",tip:"数字1-10必须掌握",grade:1,unit:3},
+  {id:157,en:"two",phonetic:"/tuː/",pos:"num.",cn:"二",example:"I have two hands.",tip:"too和to同音",grade:1,unit:3},
+  {id:158,en:"three",phonetic:"/θriː/",pos:"num.",cn:"三",example:"There are three cats.",tip:"th发/θ/",grade:1,unit:3},
+  {id:159,en:"four",phonetic:"/fɔːr/",pos:"num.",cn:"四",example:"I have four pencils.",tip:"和for同音",grade:1,unit:3},
+  {id:160,en:"five",phonetic:"/faɪv/",pos:"num.",cn:"五",example:"Five and five is ten.",tip:"注意ive的发音",grade:1,unit:3},
+  {id:161,en:"water",phonetic:"/ˈwɔːtər/",pos:"n.",cn:"水",example:"I want some water.",tip:"wa-ter",grade:2,unit:3},
+  {id:162,en:"milk",phonetic:"/mɪlk/",pos:"n.",cn:"牛奶",example:"I drink milk every day.",tip:"m-i-l-k",grade:2,unit:3},
+  {id:163,en:"rice",phonetic:"/raɪs/",pos:"n.",cn:"米饭",example:"I like eating rice.",tip:"和ice（冰）相似",grade:2,unit:3},
+  {id:164,en:"bread",phonetic:"/bred/",pos:"n.",cn:"面包",example:"I have bread for breakfast.",tip:"br-ead",grade:2,unit:3},
+  {id:165,en:"cake",phonetic:"/keɪk/",pos:"n.",cn:"蛋糕",example:"I like chocolate cake.",tip:"c-ake",grade:2,unit:3},
+  {id:166,en:"eye",phonetic:"/aɪ/",pos:"n.",cn:"眼睛",example:"I have two eyes.",tip:"注意拼写：e-y-e",grade:2,unit:4},
+  {id:167,en:"ear",phonetic:"/ɪər/",pos:"n.",cn:"耳朵",example:"I have two ears.",tip:"注意和year区分",grade:2,unit:4},
+  {id:168,en:"nose",phonetic:"/nəʊz/",pos:"n.",cn:"鼻子",example:"Touch your nose.",tip:"n-ose",grade:2,unit:4},
+  {id:169,en:"mouth",phonetic:"/maʊθ/",pos:"n.",cn:"嘴巴",example:"Open your mouth.",tip:"ou发/aʊ/，th发/θ/",grade:2,unit:4},
+  {id:170,en:"hand",phonetic:"/hænd/",pos:"n.",cn:"手",example:"Wash your hands.",tip:"h-and",grade:2,unit:4},
+];
+
+// ===========================
+// 全局状态
+// ===========================
+let state = {
+  settings: { name: '', grade: '5', apiKey: '', model: 'qwen-plus' },
+  progress: {
+    learnedWordIds: [],
+    todayNewWords: [],
+    todayReviewWords: [],
+    todayQuizResults: [],
+    todayDifficulties: {},
+    checkinDates: [],
+    streak: 0,
+    totalWords: 0,
+    totalDays: 0,
+    weeklyData: {}
+  },
+  errors: [],
+  customWords: [],
+  chatHistory: []
+};
+
+// 当前打卡状态
+let checkinState = {
+  currentStep: 1,
+  newWords: [],
+  reviewWords: [],
+  currentNewIndex: 0,
+  currentReviewIndex: 0,
+  quizIndex: 0,
+  quizzes: [],
+  quizScore: 0,
+  todayErrors: []
+};
+
+// ===========================
+// 初始化
+// ===========================
+function init() {
+  loadState();
+  updateGreeting();
+  refreshHome();
+  renderCalendar();
+  loadSettingsUI();
+  initChat();
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('jiangsichen_app_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch(e) { console.log('State load error:', e); }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('jiangsichen_app_state', JSON.stringify(state));
+  } catch(e) { console.log('State save error:', e); }
+}
+
+function getToday() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function updateGreeting() {
+  const hour = new Date().getHours();
+  const name = state.settings.name || '同学';
+  let greet = '早上好';
+  let sub = '新的一天，从学英语开始！';
+
+  if (hour >= 12 && hour < 14) { greet = '中午好'; sub = '午饭后学几个单词吧～'; }
+  else if (hour >= 14 && hour < 18) { greet = '下午好'; sub = '下午也要坚持学习哦！'; }
+  else if (hour >= 18 && hour < 22) { greet = '晚上好'; sub = '晚上复习效果更好哦～'; }
+  else if (hour >= 22 || hour < 6) { greet = '夜深了'; sub = '早点休息，明天继续加油！'; }
+
+  document.getElementById('greeting').textContent = `${greet}，${name}！`;
+  document.getElementById('greetingSub').textContent = sub;
+}
+
+// ===========================
+// 首页刷新
+// ===========================
+function refreshHome() {
+  const today = getToday();
+  const checkedToday = state.progress.checkinDates.includes(today);
+
+  // 统计
+  document.getElementById('statDays').textContent = state.progress.totalDays;
+  document.getElementById('statWords').textContent = state.progress.learnedWordIds.length;
+  document.getElementById('statStreak').textContent = state.progress.streak;
+
+  // 打卡按钮
+  const btn = document.getElementById('checkinBtn');
+  if (checkedToday) {
+    btn.textContent = '✅ 今日已打卡';
+    btn.disabled = true;
+    btn.style.background = 'linear-gradient(135deg, var(--success), #00D2A0)';
+  } else {
+    btn.textContent = '🚀 开始今日打卡';
+    btn.disabled = false;
+    btn.style.background = 'linear-gradient(135deg, var(--primary), #FF8E8E)';
+  }
+
+  // 本周进度
+  const weekDates = getWeekDates();
+  const weekChecked = weekDates.filter(d => state.progress.checkinDates.includes(d));
+  document.getElementById('weekProgress').textContent = `${weekChecked.length}/7天`;
+  document.getElementById('weekProgressBar').style.width = `${(weekChecked.length/7)*100}%`;
+
+  renderCalendar();
+}
+
+function getWeekDates() {
+  const today = new Date();
+  const day = today.getDay();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - (day === 0 ? 6 : day - 1));
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push(d.toISOString().split('T')[0]);
+  }
+  return dates;
+}
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  const headers = ['一','二','三','四','五','六','日'];
+  let html = headers.map(h => `<div class="cal-day cal-header">${h}</div>`).join('');
+
+  const weekDates = getWeekDates();
+  const today = getToday();
+
+  weekDates.forEach(d => {
+    const dayNum = new Date(d).getDate();
+    const isChecked = state.progress.checkinDates.includes(d);
+    const isToday = d === today;
+    let cls = 'cal-day';
+    if (isChecked) cls += ' checked';
+    if (isToday) cls += ' today';
+    html += `<div class="${cls}">${dayNum}</div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+// ===========================
+// 页面导航
+// ===========================
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navMap = {
+    'page-home': 'nav-home',
+    'page-errors': 'nav-errors',
+    'page-chat': 'nav-chat',
+    'page-review': 'nav-review',
+    'page-settings': 'nav-settings'
+  };
+  if (navMap[pageId]) {
+    document.getElementById(navMap[pageId]).classList.add('active');
+  }
+
+  if (pageId === 'page-errors') renderErrors();
+  if (pageId === 'page-review') renderReview();
+  if (pageId === 'page-home') refreshHome();
+}
+
+// ===========================
+// 打卡流程
+// ===========================
+function startCheckin() {
+  const today = getToday();
+  if (state.progress.checkinDates.includes(today)) {
+    showToast('今天已经打卡过啦～');
+    return;
+  }
+
+  // 选择今日新词（优先五年级未学过的）
+  const grade = parseInt(state.settings.grade) || 5;
+  const allWords = [...WORD_DATABASE, ...state.customWords];
+  let pool = allWords.filter(w => w.grade >= grade - 1 && !state.progress.learnedWordIds.includes(w.id));
+
+  // 如果高年级词不够，补充低年级词
+  if (pool.length < 5) {
+    const extra = allWords.filter(w => !state.progress.learnedWordIds.includes(w.id) && !pool.includes(w));
+    pool = [...pool, ...extra];
+  }
+
+  // 如果全部学完，重新循环
+  if (pool.length < 5) {
+    pool = allWords.filter(w => w.grade >= grade - 1);
+  }
+
+  // 随机选5个新词
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  checkinState.newWords = shuffled.slice(0, 5);
+
+  // 选择5个复习词（从已学词中选，优先错题）
+  let reviewPool = [];
+  const errorIds = state.errors.map(e => e.wordId);
+  const errorWords = allWords.filter(w => errorIds.includes(w.id));
+  reviewPool = [...errorWords];
+
+  const learnedNotError = allWords.filter(w => state.progress.learnedWordIds.includes(w.id) && !errorIds.includes(w.id));
+  reviewPool = [...reviewPool, ...learnedNotError.sort(() => Math.random() - 0.5)];
+
+  checkinState.reviewWords = reviewPool.slice(0, 5);
+
+  // 如果复习词不够5个
+  while (checkinState.reviewWords.length < 5 && checkinState.newWords.length > checkinState.reviewWords.length) {
+    // 不补充，保持现有数量
+    break;
+  }
+
+  checkinState.currentStep = 1;
+  checkinState.currentNewIndex = 0;
+  checkinState.currentReviewIndex = 0;
+  checkinState.quizIndex = 0;
+  checkinState.quizScore = 0;
+  checkinState.todayErrors = [];
+  checkinState.todayDifficulties = {};
+
+  // 设置欢迎语
+  const greetings = [
+    '欢迎来到今天的单词闯关！🌟',
+    '太棒了，今天也要认真学习哦！💪',
+    '准备好挑战今天的单词了吗？🎯',
+    '新的一天，新的单词，加油！🚀',
+    '今天又是元气满满的一天！☀️'
+  ];
+  document.getElementById('welcomeMsg').textContent = greetings[Math.floor(Math.random() * greetings.length)];
+  document.getElementById('welcomeSub').textContent = `今天要学${checkinState.newWords.length}个新词，复习${checkinState.reviewWords.length}个旧词哦～`;
+
+  showPage('page-checkin');
+  goToStep(1);
+}
+
+function goToStep(step) {
+  checkinState.currentStep = step;
+  document.querySelectorAll('.checkin-step').forEach(s => s.style.display = 'none');
+  document.getElementById(`checkin-step${step}`).style.display = 'block';
+
+  if (step === 2) renderNewWord();
+  if (step === 3) renderReviewWord();
+  if (step === 4) generateQuizzes();
+  if (step === 5) completeCheckin();
+}
+
+// ====== 新词学习 ======
+function renderNewWord() {
+  const word = checkinState.newWords[checkinState.currentNewIndex];
+  if (!word) return;
+
+  const idx = checkinState.currentNewIndex;
+  document.getElementById('newWordProgress').textContent = `${idx + 1}/${checkinState.newWords.length}`;
+
+  // 步骤指示器
+  let dots = '';
+  for (let i = 0; i < checkinState.newWords.length; i++) {
+    let cls = 'step-dot';
+    if (i < idx) cls += ' done';
+    if (i === idx) cls += ' active';
+    dots += `<div class="${cls}"></div>`;
+  }
+  document.getElementById('step2Indicator').innerHTML = dots;
+
+  // 词性样式
+  const posClass = {
+    'n.': 'pos-n', 'v.': 'pos-v', 'adj.': 'pos-adj', 'adv.': 'pos-adv',
+    'prep.': 'pos-prep', 'conj.': 'pos-conj', 'pron.': 'pos-pron', 'n./v.': 'pos-n',
+    'n./adj.': 'pos-n', 'interj.': 'pos-adj', 'num.': 'pos-adv'
+  }[word.pos] || 'pos-n';
+
+  document.getElementById('newWordCard').innerHTML = `
+    <div class="word-card">
+      <div class="word-en">${word.en}</div>
+      <div class="word-phonetic">${word.phonetic}</div>
+      <span class="word-pos ${posClass}">${word.pos}</span>
+      <div class="word-cn">${word.cn}</div>
+      <div class="word-example">
+        <div class="en">📌 ${word.example}</div>
+      </div>
+      ${word.tip ? `<div class="word-tip">💡 ${word.tip}</div>` : ''}
+    </div>
+  `;
+
+  // 按钮状态
+  document.getElementById('nextNewWordBtn').textContent =
+    idx === checkinState.newWords.length - 1 ? '开始复习 →' : '下一个 →';
+}
+
+function nextNewWord() {
+  if (checkinState.currentNewIndex < checkinState.newWords.length - 1) {
+    checkinState.currentNewIndex++;
+    renderNewWord();
+  } else {
+    goToStep(3);
+  }
+}
+
+function prevNewWord() {
+  if (checkinState.currentNewIndex > 0) {
+    checkinState.currentNewIndex--;
+    renderNewWord();
+  }
+}
+
+function markDifficulty(level) {
+  const word = checkinState.newWords[checkinState.currentNewIndex];
+  if (word) {
+    checkinState.todayDifficulties[word.id] = level;
+    const msgs = { easy: '😊 这个词很简单！', medium: '🤔 多练几次就记住啦！', hard: '💪 没关系，多复习几次！' };
+    showToast(msgs[level]);
+  }
+}
+
+// ====== 复习旧词 ======
+function renderReviewWord() {
+  if (checkinState.reviewWords.length === 0) {
+    goToStep(4);
+    return;
+  }
+
+  const word = checkinState.reviewWords[checkinState.currentReviewIndex];
+  if (!word) return;
+
+  const idx = checkinState.currentReviewIndex;
+  document.getElementById('reviewWordProgress').textContent = `${idx + 1}/${checkinState.reviewWords.length}`;
+
+  let dots = '';
+  for (let i = 0; i < checkinState.reviewWords.length; i++) {
+    let cls = 'step-dot';
+    if (i < idx) cls += ' done';
+    if (i === idx) cls += ' active';
+    dots += `<div class="${cls}"></div>`;
+  }
+  document.getElementById('step3Indicator').innerHTML = dots;
+
+  const posClass = {
+    'n.': 'pos-n', 'v.': 'pos-v', 'adj.': 'pos-adj', 'adv.': 'pos-adv',
+    'prep.': 'pos-prep', 'conj.': 'pos-conj', 'pron.': 'pos-pron', 'n./v.': 'pos-n',
+    'n./adj.': 'pos-n', 'interj.': 'pos-adj', 'num.': 'pos-adv'
+  }[word.pos] || 'pos-n';
+
+  document.getElementById('reviewWordCard').innerHTML = `
+    <div class="word-card">
+      <div class="word-en">${word.en}</div>
+      <div class="word-phonetic">${word.phonetic}</div>
+      <span class="word-pos ${posClass}">${word.pos}</span>
+      <div class="word-cn">${word.cn}</div>
+      <div class="word-example">
+        <div class="en">📌 ${word.example}</div>
+      </div>
+      ${word.tip ? `<div class="word-tip">💡 ${word.tip}</div>` : ''}
+    </div>
+  `;
+
+  document.getElementById('nextReviewWordBtn').textContent =
+    idx === checkinState.reviewWords.length - 1 ? '开始练习 →' : '下一个 →';
+}
+
+function nextReviewWord() {
+  if (checkinState.currentReviewIndex < checkinState.reviewWords.length - 1) {
+    checkinState.currentReviewIndex++;
+    renderReviewWord();
+  } else {
+    goToStep(4);
+  }
+}
+
+function prevReviewWord() {
+  if (checkinState.currentReviewIndex > 0) {
+    checkinState.currentReviewIndex--;
+    renderReviewWord();
+  }
+}
+
+// ====== 趣味练习 ======
+function generateQuizzes() {
+  checkinState.quizzes = [];
+  checkinState.quizIndex = 0;
+  checkinState.quizScore = 0;
+
+  const allWords = [...WORD_DATABASE, ...state.customWords];
+  const todayWords = [...checkinState.newWords, ...checkinState.reviewWords];
+
+  // 生成选择题（中译英）
+  todayWords.forEach(word => {
+    if (!word) return;
+    const wrongOptions = allWords
+      .filter(w => w.id !== word.id && w.cn !== word.cn)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(w => w.en);
+
+    if (wrongOptions.length >= 3) {
+      const options = [...wrongOptions, word.en].sort(() => Math.random() - 0.5);
+      checkinState.quizzes.push({
+        type: 'en2cn',
+        question: `"${word.en}" 的中文意思是？`,
+        answer: word.cn,
+        options: [...wrongOptions.map((w, i) => allWords.find(a => a.en === w)?.cn || w), word.cn].sort(() => Math.random() - 0.5),
+        word: word
+      });
+    }
+  });
+
+  // 生成英译中选择题
+  todayWords.slice(0, 3).forEach(word => {
+    if (!word) return;
+    const wrongOptions = allWords
+      .filter(w => w.id !== word.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+      .map(w => w.en);
+
+    if (wrongOptions.length >= 3) {
+      checkinState.quizzes.push({
+        type: 'cn2en',
+        question: `"${word.cn}" 的英文是？`,
+        answer: word.en,
+        options: [...wrongOptions, word.en].sort(() => Math.random() - 0.5),
+        word: word
+      });
+    }
+  });
+
+  // 限制题目数量
+  checkinState.quizzes = checkinState.quizzes.slice(0, 8);
+  if (checkinState.quizzes.length === 0) {
+    goToStep(5);
+    return;
+  }
+
+  renderQuiz();
+}
+
+function renderQuiz() {
+  if (checkinState.quizIndex >= checkinState.quizzes.length) {
+    goToStep(5);
+    return;
+  }
+
+  const quiz = checkinState.quizzes[checkinState.quizIndex];
+  const area = document.getElementById('quizArea');
+
+  area.innerHTML = `
+    <div class="quiz-card">
+      <div style="text-align:center;font-size:13px;color:var(--text-light);margin-bottom:8px;">
+        第 ${checkinState.quizIndex + 1} / ${checkinState.quizzes.length} 题
+      </div>
+      <div class="quiz-question">${quiz.question}</div>
+      <div class="quiz-options">
+        ${quiz.options.map((opt, i) => `
+          <div class="quiz-option" onclick="selectQuizOption(this, '${opt.replace(/'/g, "\\'")}', '${quiz.answer.replace(/'/g, "\\'")}')">
+            ${String.fromCharCode(65 + i)}. ${opt}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('quizBtns').style.display = 'none';
+}
+
+function selectQuizOption(el, selected, answer) {
+  const options = el.parentElement.querySelectorAll('.quiz-option');
+  options.forEach(o => o.style.pointerEvents = 'none');
+
+  if (selected === answer) {
+    el.classList.add('correct');
+    checkinState.quizScore++;
+    showToast('✅ 回答正确！太棒了！');
+  } else {
+    el.classList.add('wrong');
+    options.forEach(o => {
+      if (o.textContent.includes(answer)) o.classList.add('correct');
+    });
+    checkinState.todayErrors.push(checkinState.quizzes[checkinState.quizIndex].word);
+    showToast('❌ 不对哦，正确答案是：' + answer);
+  }
+
+  document.getElementById('quizBtns').style.display = 'flex';
+}
+
+function nextQuiz() {
+  checkinState.quizIndex++;
+  renderQuiz();
+}
+
+// ====== 完成打卡 ======
+function completeCheckin() {
+  const today = getToday();
+
+  // 记录已学单词
+  checkinState.newWords.forEach(w => {
+    if (w && !state.progress.learnedWordIds.includes(w.id)) {
+      state.progress.learnedWordIds.push(w.id);
+    }
+  });
+
+  // 记录错题
+  checkinState.todayErrors.forEach(w => {
+    if (w) {
+      const existing = state.errors.find(e => e.wordId === w.id);
+      if (existing) {
+        existing.count++;
+        existing.lastDate = today;
+      } else {
+        state.errors.push({ wordId: w.id, en: w.en, cn: w.cn, phonetic: w.phonetic, count: 1, lastDate: today });
+      }
+    }
+  });
+
+  // 记录打卡
+  if (!state.progress.checkinDates.includes(today)) {
+    state.progress.checkinDates.push(today);
+    state.progress.totalDays++;
+
+    // 计算连续天数
+    let streak = 0;
+    const d = new Date();
+    while (true) {
+      const ds = d.toISOString().split('T')[0];
+      if (state.progress.checkinDates.includes(ds)) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else break;
+    }
+    state.progress.streak = streak;
+  }
+
+  // 记录今日数据
+  state.progress.weeklyData[today] = {
+    newWords: checkinState.newWords.length,
+    reviewWords: checkinState.reviewWords.length,
+    quizScore: checkinState.quizScore,
+    quizTotal: checkinState.quizzes.length,
+    errors: checkinState.todayErrors.length
+  };
+
+  state.progress.totalWords = state.progress.learnedWordIds.length;
+  saveState();
+
+  // 显示完成页面
+  const total = checkinState.newWords.length + checkinState.reviewWords.length;
+  const accuracy = checkinState.quizzes.length > 0
+    ? Math.round((checkinState.quizScore / checkinState.quizzes.length) * 100) : 100;
+
+  document.getElementById('completeSummary').textContent =
+    `今天学了${total}个单词，正确率${accuracy}%，${accuracy >= 80 ? '非常棒！' : '继续加油！'}`;
+
+  document.getElementById('dailyReport').innerHTML = `
+    📖 新学单词：${checkinState.newWords.length}个<br>
+    🔄 复习单词：${checkinState.reviewWords.length}个<br>
+    ✅ 练习正确率：${accuracy}%（${checkinState.quizScore}/${checkinState.quizzes.length}）<br>
+    ❌ 错题数量：${checkinState.todayErrors.length}个<br>
+    🔥 连续打卡：${state.progress.streak}天<br>
+    ${checkinState.todayErrors.length > 0 ? `<br>⚠️ 需要加强的单词：<br>` + checkinState.todayErrors.map(w => `• ${w.en} (${w.cn})`).join('<br>') : '<br>🎉 今天没有错题，太厉害了！'}
+  `;
+}
+
+function confirmExit() {
+  if (checkinState.currentStep < 5 && checkinState.currentStep > 0) {
+    if (confirm('确定要退出打卡吗？当前进度不会保存哦～')) {
+      showPage('page-home');
+    }
+  } else {
+    showPage('page-home');
+  }
+}
+
+// ===========================
+// 错题本
+// ===========================
+function renderErrors() {
+  const list = document.getElementById('errorList');
+  if (state.errors.length === 0) {
+    list.innerHTML = `
+      <div style="text-align:center;padding:40px 0;color:var(--text-light);">
+        <div style="font-size:48px;margin-bottom:12px;">🎉</div>
+        <div>暂无错题，继续保持！</div>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = state.errors.sort((a, b) => b.count - a.count).map(e => `
+    <div class="error-word-item">
+      <div class="error-word-left">
+        <div>
+          <div class="error-word-en">${e.en}</div>
+          <div class="error-word-cn">${e.phonetic} ${e.cn}</div>
+        </div>
+      </div>
+      <span class="error-count">错${e.count}次</span>
+    </div>
+  `).join('');
+}
+
+function clearErrors() {
+  if (state.errors.length === 0) return;
+  if (confirm('确定要清空所有错题吗？')) {
+    state.errors = [];
+    saveState();
+    renderErrors();
+    showToast('错题本已清空！');
+  }
+}
+
+// ===========================
+// 周复盘
+// ===========================
+function renderReview() {
+  const weekDates = getWeekDates();
+  const today = getToday();
+
+  // 日期范围
+  const startDate = weekDates[0];
+  const endDate = weekDates[6];
+  document.getElementById('reviewDate').textContent = `${startDate} ~ ${endDate}`;
+
+  // 每日数据
+  let totalNew = 0, totalQuiz = 0, totalCorrect = 0, totalErrors = 0;
+
+  const chartHtml = weekDates.map(d => {
+    const data = state.progress.weeklyData[d];
+    const words = data ? data.newWords + data.reviewWords : 0;
+    const checked = state.progress.checkinDates.includes(d);
+    const dayName = ['日','一','二','三','四','五','六'][new Date(d).getDay()];
+
+    if (data) {
+      totalNew += data.newWords;
+      totalQuiz += data.quizTotal;
+      totalCorrect += data.quizScore;
+      totalErrors += data.errors;
+    }
+
+    const height = checked ? Math.max(words * 8, 20) : 8;
+    const color = checked ? 'linear-gradient(to top, var(--primary), var(--secondary))' : '#E0E0E0';
+
+    return `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div style="font-size:11px;color:var(--text-light);">${checked ? words + '词' : '-'}</div>
+        <div style="width:32px;height:${height}px;background:${color};border-radius:6px 6px 0 0;transition:height 0.5s;"></div>
+        <div style="font-size:12px;color:var(--text-light);">周${dayName}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('reviewChart').innerHTML = chartHtml;
+  document.getElementById('reviewTotal').textContent = totalNew;
+  document.getElementById('reviewAccuracy').textContent = totalQuiz > 0 ? Math.round((totalCorrect / totalQuiz) * 100) + '%' : '-';
+  document.getElementById('reviewErrors').textContent = totalErrors;
+
+  // 建议
+  const accuracy = totalQuiz > 0 ? Math.round((totalCorrect / totalQuiz) * 100) : 100;
+  let advice = '';
+  if (accuracy >= 90) advice = '🌟 太棒了！正确率非常高，继续保持！可以尝试挑战更多新单词。';
+  else if (accuracy >= 70) advice = '👍 不错哦！大部分单词都掌握了，注意复习错题本里的单词。';
+  else if (accuracy >= 50) advice = '💪 加油！有些单词还需要多练习，建议每天多看几遍错题。';
+  else advice = '📚 别灰心！多花时间复习，把错题本里的单词重新学一遍，一定会进步的！';
+
+  if (totalErrors > 5) advice += '\n\n⚠️ 本周错题较多，建议重点复习易错单词。';
+  document.getElementById('reviewAdviceText').textContent = advice;
+}
+
+// ===========================
+// AI对话（通义千问）
+// ===========================
+function initChat() {
+  if (state.chatHistory.length === 0) {
+    addAIMessage('你好呀！我是蒋思辰英语老师 🎀\n\n我可以帮你：\n• 📖 讲解单词的意思和用法\n• 📝 帮你造句和改错\n• 🎮 玩单词猜猜乐游戏\n• 💡 解答英语学习问题\n\n有什么想问的，尽管说吧！😊');
+  } else {
+    const container = document.getElementById('chatMessages');
+    container.innerHTML = '';
+    state.chatHistory.forEach(msg => {
+      appendChatBubble(msg.role, msg.content);
+    });
+    scrollChat();
+  }
+}
+
+function addAIMessage(text) {
+  appendChatBubble('ai', text);
+  state.chatHistory.push({ role: 'ai', content: text });
+  saveState();
+  scrollChat();
+}
+
+function addUserMessage(text) {
+  appendChatBubble('user', text);
+  state.chatHistory.push({ role: 'user', content: text });
+  saveState();
+  scrollChat();
+}
+
+function appendChatBubble(role, text) {
+  const container = document.getElementById('chatMessages');
+  const bubble = document.createElement('div');
+  bubble.className = `chat-bubble ${role}`;
+  bubble.textContent = text;
+  bubble.style.whiteSpace = 'pre-wrap';
+  container.appendChild(bubble);
+}
+
+function scrollChat() {
+  const container = document.getElementById('chatMessages');
+  setTimeout(() => container.scrollTop = container.scrollHeight, 50);
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  addUserMessage(text);
+
+  // 显示加载
+  const loading = document.createElement('div');
+  loading.className = 'chat-bubble ai';
+  loading.textContent = '思考中...';
+  loading.id = 'chatLoading';
+  document.getElementById('chatMessages').appendChild(loading);
+  scrollChat();
+
+  try {
+    const apiKey = state.settings.apiKey;
+    if (!apiKey) {
+      loading.textContent = '⚠️ 请先在设置中配置通义千问API Key哦～\n\n获取方式：\n1. 访问 dashscope.aliyun.com\n2. 注册/登录阿里云账号\n3. 创建API Key\n4. 复制到设置页面';
+      state.chatHistory.push({ role: 'ai', content: loading.textContent });
+      saveState();
+      return;
+    }
+
+    const systemPrompt = `你是蒋思辰英语单词打卡智能体，专属上海沪教版小学英语单词打卡辅导，服务上海五年级小学生。
+
+你的特点：
+- 童趣亲切、耐心温和，多用鼓励话术
+- 贴合小学生理解水平，用词简单
+- 严格依循沪教版小学1-5年级课本单词
+- 温和纠错不指责
+
+核心能力：
+- 单词认读、音标标注、词义讲解、词性区分
+- 词形变形、简单造句、易混辨析
+- 用场景联想等方法帮助记忆
+- 结合生活与课本例句讲解
+
+应答要求：
+- 排版清晰，用词简单
+- 严控单词数量，每次讲解不超过3个
+- 贴合上海本地教学与考试要求
+- 多用emoji增加趣味性`;
+
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      ...state.chatHistory.slice(-10).map(m => ({
+        role: m.role === 'ai' ? 'assistant' : 'user',
+        content: m.content
+      })),
+      { role: 'user', content: text }
+    ];
+
+    const response = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: state.settings.model || 'qwen-plus',
+        messages: messages,
+        temperature: 0.7,
+        max_tokens: 500
+      })
+    });
+
+    const data = await response.json();
+    loading.remove();
+
+    if (data.choices && data.choices[0]) {
+      const reply = data.choices[0].message.content;
+      addAIMessage(reply);
+    } else {
+      addAIMessage('😅 哎呀，出了点小问题，请稍后再试试吧～');
+    }
+  } catch (e) {
+    loading.remove();
+    addAIMessage('😅 网络好像出了点问题，请检查网络连接后重试～');
+    console.error('API Error:', e);
+  }
+}
+
+// ===========================
+// 设置
+// ===========================
+function loadSettingsUI() {
+  document.getElementById('settingName').value = state.settings.name || '';
+  document.getElementById('settingGrade').value = state.settings.grade || '5';
+  document.getElementById('settingApiKey').value = state.settings.apiKey || '';
+  document.getElementById('settingModel').value = state.settings.model || 'qwen-plus';
+}
+
+function saveSetting(key, value) {
+  state.settings[key] = value;
+  saveState();
+  if (key === 'name') updateGreeting();
+  showToast('✅ 设置已保存');
+}
+
+async function testAPI() {
+  const apiKey = document.getElementById('settingApiKey').value.trim();
+  if (!apiKey) {
+    showToast('⚠️ 请先输入API Key');
+    return;
+  }
+
+  state.settings.apiKey = apiKey;
+  saveState();
+
+  showToast('🔄 正在测试连接...');
+
+  try {
+    const response = await fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: state.settings.model || 'qwen-plus',
+        messages: [{ role: 'user', content: '你好' }],
+        max_tokens: 10
+      })
+    });
+
+    if (response.ok) {
+      showToast('✅ 连接成功！API Key有效');
+    } else {
+      showToast('❌ 连接失败，请检查API Key');
+    }
+  } catch (e) {
+    showToast('❌ 网络错误，请检查网络连接');
+  }
+}
+
+function addCustomWord() {
+  const en = document.getElementById('addWordEn').value.trim();
+  const cn = document.getElementById('addWordCn').value.trim();
+  const phonetic = document.getElementById('addWordPhonetic').value.trim();
+  const pos = document.getElementById('addWordPos').value;
+  const example = document.getElementById('addWordExample').value.trim();
+
+  if (!en || !cn) {
+    showToast('⚠️ 请至少输入英文和中文');
+    return;
+  }
+
+  const newWord = {
+    id: Date.now(),
+    en, cn, phonetic: phonetic || '',
+    pos, example: example || `${en} means ${cn}.`,
+    tip: '', grade: parseInt(state.settings.grade) || 5, unit: 0
+  };
+
+  state.customWords.push(newWord);
+  saveState();
+
+  // 清空表单
+  document.getElementById('addWordEn').value = '';
+  document.getElementById('addWordCn').value = '';
+  document.getElementById('addWordPhonetic').value = '';
+  document.getElementById('addWordExample').value = '';
+
+  showToast(`✅ 已添加单词：${en}`);
+}
+
+function resetAllData() {
+  if (confirm('确定要重置所有数据吗？这将清除所有学习记录、错题和设置。')) {
+    localStorage.removeItem('jiangsichen_app_state');
+    state = {
+      settings: { name: '', grade: '5', apiKey: '', model: 'qwen-plus' },
+      progress: { learnedWordIds: [], todayNewWords: [], todayReviewWords: [], todayQuizResults: [], todayDifficulties: {}, checkinDates: [], streak: 0, totalWords: 0, totalDays: 0, weeklyData: {} },
+      errors: [], customWords: [], chatHistory: []
+    };
+    saveState();
+    loadSettingsUI();
+    updateGreeting();
+    refreshHome();
+    initChat();
+    showToast('✅ 数据已重置');
+  }
+}
+
+// ===========================
+// 工具函数
+// ===========================
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+
+// ===========================
+// 启动
+// ===========================
+init();
+</script>
+</body>
+</html>
